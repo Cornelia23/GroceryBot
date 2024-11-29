@@ -1,0 +1,50 @@
+package edu.brown.cs.student.main.server;
+
+import static spark.Spark.after;
+
+import edu.brown.cs.student.main.server.Handlers.GroceryItemHandler;
+import edu.brown.cs.student.main.server.Services.RapidAPIService;
+import spark.Spark;
+
+/** Main server class to handle network/api logic */
+public class Server {
+
+  static final int port = 3233;
+
+  private final RapidAPIService rapidAPIService;
+
+  /**
+   * Main constructor for the class
+   */
+  public Server() {
+    // Initialize RapidAPI service
+    String rapidAPIKey = "0dfff6f405mshd642af18e768f92p1f325cjsnbbde3c0ea060";
+    String rapidAPIHost = "grocery-api2.p.rapidapi.com";
+    this.rapidAPIService = new RapidAPIService(rapidAPIKey, rapidAPIHost);
+
+    // Set up SparkJava server
+    Spark.port(port);
+
+    after(
+        (request, response) -> {
+          response.header("Access-Control-Allow-Origin", "*");
+          response.header("Access-Control-Allow-Methods", "*");
+        });
+
+    // Define routes for the grocery functionality
+    Spark.get("/grocery", new GroceryItemHandler(rapidAPIService));
+
+    Spark.awaitInitialization();
+  }
+
+  /**
+   * Run when ./run is called
+   *
+   * @param args - should be empty/disregarded
+   */
+  public static void main(String[] args) {
+    Server serv = new Server();
+    System.out.println("http://localhost:" + port);
+    System.out.println("Server started; exiting main...");
+  }
+}
