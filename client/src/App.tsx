@@ -32,18 +32,25 @@ function App() {
   const [location, setLocation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<StoreResult[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
     if (items.length === 0 || !location) return;
 
     setIsLoading(true);
+    setError(null);
     try {
-      // Fetch prices for each item
       const pricePromises = items.map(async (item) => {
         const response = await fetch(
           `http://localhost:3233/price?item=${encodeURIComponent(item.name)}`
         );
+        if (!response.ok) {
+          throw new Error(`Failed to get price for ${item.name}`);
+        }
         const data = await response.json();
+        if (data.error) {
+          throw new Error(data.error);
+        }
         return {
           itemId: item.id,
           price: data.price * item.quantity,
@@ -51,8 +58,6 @@ function App() {
       });
 
       const prices = await Promise.all(pricePromises);
-
-      // Calculate total prices for each store (for now just using one store)
       const totalPrice = prices.reduce((sum, item) => sum + item.price, 0);
 
       setResults([
@@ -66,6 +71,10 @@ function App() {
       ]);
     } catch (error) {
       console.error("Error fetching results:", error);
+      setError(
+        error instanceof Error ? error.message : "An unexpected error occurred"
+      );
+      setResults([]);
     } finally {
       setIsLoading(false);
     }
@@ -85,11 +94,14 @@ function App() {
           <Separator />
           <LocationInput location={location} setLocation={setLocation} />
           <Separator />
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-4">
             <Button onClick={handleSubmit} size="lg">
               <Search className="h-4 w-4 mr-2" />
               {isLoading ? "Calculating..." : "Find Best Prices"}
             </Button>
+            {error && (
+              <div className="text-red-500 text-sm text-center">{error}</div>
+            )}
           </div>
           {results.length > 0 && (
             <>
