@@ -3,6 +3,7 @@ package edu.brown.cs.student.main.server;
 import static spark.Spark.after;
 
 import edu.brown.cs.student.main.server.Handlers.GroceryItemHandler;
+import edu.brown.cs.student.main.server.Handlers.PriceProviderHandler;
 import edu.brown.cs.student.main.server.Services.RapidAPIService;
 import spark.Spark;
 
@@ -33,6 +34,7 @@ public class Server {
 
     // Define routes for the grocery functionality
     Spark.get("/grocery", new GroceryItemHandler(rapidAPIService));
+    Spark.get("/price", new PriceProviderHandler(rapidAPIService));
 
     Spark.awaitInitialization();
   }
