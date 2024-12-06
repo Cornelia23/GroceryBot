@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "name": "Organic Bananas",
+    "price": "$0.59 / lb",
+    "description": "Fresh organic bananas, perfect for snacking or baking.",
+    "rating": 5,
+    "store": "Walmart"
+  },
+  {
+    "id": 2,
+    "name": "Whole Milk",
+    "price": "$3.49 / gallon",
+    "description": "Rich and creamy whole milk.",
+    "rating": 4,
+    "store": "Amazon"
+  },
+  {
+    "id": 3,
+    "name": "Cage-Free Large Eggs",
+    "price": "$4.99 / dozen",
+    "description": "Cage-free eggs from happy hens.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 4,
+    "name": "Gluten-Free Bread",
+    "price": "$6.99 / loaf",
+    "description": "Soft, fresh gluten-free bread.",
+    "rating": 4,
+    "store": "Amazon"
+  },
+  {
+    "id": 5,
+    "name": "Extra Virgin Olive Oil",
+    "price": "$8.99 / bottle",
+    "description": "Cold-pressed olive oil for cooking and salads.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 6,
+    "name": "Ground Coffee",
+    "price": "$12.49 / lb",
+    "description": "Medium roast ground coffee for a perfect morning brew.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 7,
+    "name": "Organic Baby Spinach",
+    "price": "$3.29 / bag",
+    "description": "Fresh organic spinach for salads and cooking.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 8,
+    "name": "Russet Potatoes",
+    "price": "$2.49 / 5 lb",
+    "description": "Versatile potatoes for baking, mashing, or frying.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 9,
+    "name": "Cheddar Cheese Block",
+    "price": "$4.99 / 8 oz",
+    "description": "Sharp cheddar cheese, perfect for sandwiches or snacks.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 10,
+    "name": "Peanut Butter",
+    "price": "$5.49 / jar",
+    "description": "Creamy peanut butter, perfect for spreading or baking.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 11,
+    "name": "Greek Yogurt",
+    "price": "$1.29 / cup",
+    "description": "Thick and creamy yogurt, rich in protein.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 12,
+    "name": "Basmati Rice",
+    "price": "$10.99 / 10 lb",
+    "description": "Fragrant basmati rice, ideal for Indian cuisine.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 13,
+    "name": "Almond Milk",
+    "price": "$3.49 / half gallon",
+    "description": "Smooth and creamy plant-based milk alternative.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 14,
+    "name": "Dark Chocolate Bar",
+    "price": "$2.99 / bar",
+    "description": "Rich and indulgent dark chocolate.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 15,
+    "name": "Honeycrisp Apples",
+    "price": "$1.99 / lb",
+    "description": "Sweet and crispy apples for snacking or baking.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 16,
+    "name": "Frozen Blueberries",
+    "price": "$5.99 / bag",
+    "description": "Perfect for smoothies, baking, or snacking.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 17,
+    "name": "Boneless Chicken Breast",
+    "price": "$8.99 / 2 lb",
+    "description": "Lean and tender chicken breast, ideal for meals.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 18,
+    "name": "Butter",
+    "price": "$3.79 / lb",
+    "description": "Creamy unsalted butter for cooking and baking.",
+    "rating": 4,
+    "store": "Walmart"
+  },
+  {
+    "id": 19,
+    "name": "Spaghetti Pasta",
+    "price": "$1.99 / box",
+    "description": "Classic Italian pasta for all your favorite dishes.",
+    "rating": 5,
+    "store": "Amazon"
+  },
+  {
+    "id": 20,
+    "name": "Maple Syrup",
+    "price": "$7.49 / bottle",
+    "description": "Pure maple syrup, perfect for pancakes and waffles.",
+    "rating": 5,
+    "store": "Walmart"
+  }
+]

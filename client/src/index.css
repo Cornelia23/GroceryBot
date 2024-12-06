@@ -17,6 +17,17 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.container {
+  display: flex;
+  align-items: flex-start; /* Aligns items to the top */
+  gap: 20px; /* Spacing between the cards */
+}
+
+.main-card {
+  flex: 1; /* Takes up the remaining space */
+  max-width: 70%; /* Optional: Limit the width */
+}
+
 a {
   font-weight: 500;
   color: #646cff;

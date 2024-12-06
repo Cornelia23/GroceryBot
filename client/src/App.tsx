@@ -2,6 +2,7 @@ import { useState } from "react";
 import { GroceryList } from "./components/GroceryList";
 import { LocationInput } from "./components/LocationInput";
 import { StoreResults } from "./components/StoreResults";
+import ProductCard from "./components/ProductCard";
 import {
   Card,
   CardContent,
@@ -9,10 +10,11 @@ import {
   CardHeader,
   CardTitle,
 } from "./components/ui/card";
+
 import { Separator } from "./components/ui/separator";
 import { Button } from "./components/ui/button";
 import { Search } from "lucide-react";
-
+import { Product } from "./components/Product";
 export interface GroceryItem {
   id: string;
   name: string;
@@ -33,6 +35,8 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<StoreResult[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+
 
   const handleSubmit = async () => {
     if (items.length === 0 || !location) return;
@@ -110,7 +114,7 @@ function App() {
             </>
           )}
         </CardContent>
-      </Card>
+      </Card>{" "}
     </main>
   );
 }
