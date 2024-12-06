@@ -1,5 +1,5 @@
 import { useState } from "react";
-import mockProducts from "/Users/chriszou/Desktop/cs320/term-project-anish-chris-cornelia-ethan/client/public/mockProduct.json";
+import mockProducts from "../../public/mockProduct.json";
 import { GroceryList } from "./GroceryList";
 import { Product } from "./Product.ts";
 import {

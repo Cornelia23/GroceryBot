@@ -4,7 +4,7 @@ import { Label } from "./ui/label";
 import { Plus, X, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import type { GroceryItem } from "../App";
-import mockProducts from "/Users/chriszou/Desktop/cs320/term-project-anish-chris-cornelia-ethan/client/public/mockProduct.json";
+import mockProducts from "../../public/mockProduct.json";
 import { ProductCard } from "./ProductCard"; // Import the ProductCard component
 import { Product } from "./Product.ts";
 
