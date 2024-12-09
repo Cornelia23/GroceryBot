@@ -31,14 +31,14 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
       setErrorMessage(`Item "${newItem}" not found in the product list.`); // Set the error message
     }
   };
-  const addItemToList = () => {
-    if (matchedProduct) {
+  const addItemToList = (selectedProduct: Product) => {
+    if (selectedProduct) {
       // Only proceed if matchedProduct is not null
       setItems([
         ...items,
         {
           id: Math.random().toString(36).substring(7),
-          name: matchedProduct.name, // Use the full product name from the JSON
+          name: selectedProduct.name, // Use the full product name from the JSON
           quantity: newQuantity,
         },
       ]);
@@ -97,11 +97,10 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
         )}
       </div>
 
-      {/* Display ProductCard if a matched product is found */}
       {matchedProduct && (
         <ProductCard
           matchedProduct={matchedProduct}
-          addItemToList={addItemToList}
+          addItemToList={(product: Product) => addItemToList(product)} // Pass the product
         />
       )}
 

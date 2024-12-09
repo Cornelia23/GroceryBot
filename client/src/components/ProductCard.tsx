@@ -16,8 +16,8 @@ import { Button } from "./ui/button";
 import { Search } from "lucide-react";
 
 interface ProductCardProps {
-  matchedProduct: Product;
-  addItemToList: () => void;
+  matchedProduct: Product; // Still used for initial match
+  addItemToList: (product: Product) => void; // Update to accept a Product argument
 }
 export function ProductCard({
   matchedProduct,
@@ -98,7 +98,7 @@ export function ProductCard({
         <Button
           variant="default"
           className="w-1/2"
-          onClick={() => addItemToList()}
+          onClick={() => addItemToList(currentProduct)}
         >
           Accept
         </Button>
