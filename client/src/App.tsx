@@ -114,7 +114,7 @@ function App() {
             </>
           )}
         </CardContent>
-      </Card>{" "}
+      </Card>
     </main>
   );
 }

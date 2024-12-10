@@ -38,24 +38,24 @@ export function ProductCard({
     });
   };
   return (
-    <Card className="product-card p-4 shadow-lg space-y-4 w-[25rem] h-96 flex flex-col justify-between">
-      <CardHeader>
-        <CardTitle className="text-xl font-semibold">
+    <Card className="product-card p-2 sm:p-4 shadow-lg space-y-2 sm:space-y-4 w-full max-w-[25rem] min-h-[20rem] sm:h-96 flex flex-col justify-between">
+      <CardHeader className="space-y-1 sm:space-y-2">
+        <CardTitle className="text-lg sm:text-xl font-semibold">
           {currentProduct ? currentProduct.name : ""}
         </CardTitle>
-        <CardDescription className="text-gray-500">
+        <CardDescription className="text-sm sm:text-base text-gray-500">
           {currentProduct ? currentProduct.description : ""}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between text-sm sm:text-base">
           <p className="text-gray-700 font-medium">Price:</p>
           <p className="text-green-600 font-bold">
             {currentProduct ? currentProduct.price : ""}
           </p>
         </div>
         <div className="flex items-center space-x-2">
-          <p className="text-gray-700 font-medium">Rating:</p>
+          <p className="text-gray-700 font-medium text-sm sm:text-base">Rating:</p>
           <div className="flex">
             {[...Array(5)].map((_, index) => (
               <svg
@@ -63,7 +63,7 @@ export function ProductCard({
                 xmlns="http://www.w3.org/2000/svg"
                 fill="currentColor"
                 viewBox="0 0 24 24"
-                className={`w-5 h-5 ${
+                className={`w-4 h-4 sm:w-5 sm:h-5 ${
                   index < currentProduct.rating
                     ? "text-yellow-500"
                     : "text-gray-300"
@@ -74,7 +74,7 @@ export function ProductCard({
             ))}
           </div>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between text-sm sm:text-base">
           <p className="text-gray-700 font-medium">Store:</p>
           <p
             className={`font-bold ${
@@ -87,17 +87,17 @@ export function ProductCard({
           </p>
         </div>
       </CardContent>
-      <CardFooter className="flex justify-between">
+      <CardFooter className="flex justify-between gap-2">
         <Button
           variant="outline"
-          className="w-1/2 mr-2"
+          className="w-1/2 text-sm sm:text-base"
           onClick={handleDecline}
         >
           Decline
         </Button>
         <Button
           variant="default"
-          className="w-1/2"
+          className="w-1/2 text-sm sm:text-base"
           onClick={() => addItemToList(currentProduct)}
         >
           Accept

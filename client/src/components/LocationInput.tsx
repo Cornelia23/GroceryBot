@@ -1,6 +1,4 @@
 import { Button } from "./ui/button"
-import { Input } from "./ui/input"
-import { Label } from "./ui/label"
 import { MapPin } from 'lucide-react'
 import { useState } from "react"
 
@@ -11,19 +9,20 @@ interface LocationInputProps {
 
 export function LocationInput({ location, setLocation }: LocationInputProps) {
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const detectLocation = async () => {
     setLoading(true)
+    setError(null)
     try {
       const position = await new Promise<GeolocationPosition>((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(resolve, reject)
       })
       
-      // Here you would typically reverse geocode the coordinates
-      // For now we'll just display them
       setLocation(`${position.coords.latitude}, ${position.coords.longitude}`)
     } catch (error) {
       console.error("Error getting location:", error)
+      setError("Could not detect location. Please ensure location access is enabled.")
     } finally {
       setLoading(false)
     }
@@ -31,21 +30,26 @@ export function LocationInput({ location, setLocation }: LocationInputProps) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="location">Your Location</Label>
-        <div className="flex gap-2">
-          <Input
-            id="location"
-            placeholder="Enter zip code or address..."
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="flex-1"
-          />
-          <Button onClick={detectLocation} disabled={loading}>
-            <MapPin className="h-4 w-4 mr-2" />
-            {loading ? "Detecting..." : "Detect"}
-          </Button>
-        </div>
+      <div className="flex flex-col items-center gap-2">
+        <Button 
+          onClick={detectLocation} 
+          disabled={loading}
+          size="lg"
+          className="w-full max-w-sm"
+        >
+          <MapPin className="h-4 w-4 mr-2" />
+          {loading ? "Detecting Location..." : "Detect My Location"}
+        </Button>
+        {location && !error && (
+          <p className="text-sm text-green-600">
+            Location detected: {location}
+          </p>
+        )}
+        {error && (
+          <p className="text-sm text-red-500">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   )
