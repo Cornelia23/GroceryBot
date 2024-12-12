@@ -1,14 +1,3 @@
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { Checkbox } from "./ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
 import {
   FilterSettings as FilterSettingsType,
   defaultSettings,
@@ -38,8 +27,8 @@ export function FilterSettingsPanel({
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="minPrice">Min Price ($)</Label>
-          <Input
+          <label htmlFor="minPrice">Min Price ($)</label>
+          <input
             id="minPrice"
             type="number"
             value={filters.minPrice || ""}
@@ -50,11 +39,12 @@ export function FilterSettingsPanel({
               })
             }
             placeholder="Min price..."
+            className="w-full p-2 border rounded"
           />
         </div>
         <div>
-          <Label htmlFor="maxPrice">Max Price ($)</Label>
-          <Input
+          <label htmlFor="maxPrice">Max Price ($)</label>
+          <input
             id="maxPrice"
             type="number"
             value={filters.maxPrice || ""}
@@ -65,97 +55,99 @@ export function FilterSettingsPanel({
               })
             }
             placeholder="Max price..."
+            className="w-full p-2 border rounded"
           />
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label>Stores</Label>
+      <div>
+        <label>Stores</label>
         <div className="flex gap-4">
           <div className="flex items-center space-x-2">
-            <Checkbox
+            <input
+              type="checkbox"
               id="amazon"
               checked={filters.stores.includes("Amazon")}
-              onCheckedChange={() => handleStoreToggle("Amazon")}
+              onChange={() => handleStoreToggle("Amazon")}
+              className="w-4 h-4"
             />
-            <Label htmlFor="amazon">Amazon</Label>
+            <label htmlFor="amazon">Amazon</label>
           </div>
           <div className="flex items-center space-x-2">
-            <Checkbox
+            <input
+              type="checkbox"
               id="walmart"
               checked={filters.stores.includes("Walmart")}
-              onCheckedChange={() => handleStoreToggle("Walmart")}
+              onChange={() => handleStoreToggle("Walmart")}
+              className="w-4 h-4"
             />
-            <Label htmlFor="walmart">Walmart</Label>
+            <label htmlFor="walmart">Walmart</label>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="minRating">Min Rating</Label>
-          <Select
-            value={filters.minRating.toString()}
-            onValueChange={(value) =>
-              setFilters({ ...filters, minRating: Number(value) })
+          <label htmlFor="minRating">Min Rating</label>
+          <select
+            id="minRating"
+            value={filters.minRating}
+            onChange={(e) =>
+              setFilters({ ...filters, minRating: Number(e.target.value) })
             }
+            className="w-full p-2 border rounded"
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Min rating" />
-            </SelectTrigger>
-            <SelectContent>
-              {[1, 2, 3, 4, 5].map((rating) => (
-                <SelectItem key={rating} value={rating.toString()}>
-                  {rating} Stars
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            {[1, 2, 3, 4, 5].map((rating) => (
+              <option key={rating} value={rating}>
+                {rating} Stars
+              </option>
+            ))}
+          </select>
         </div>
         <div>
-          <Label htmlFor="maxRating">Max Rating</Label>
-          <Select
-            value={filters.maxRating.toString()}
-            onValueChange={(value) =>
-              setFilters({ ...filters, maxRating: Number(value) })
+          <label htmlFor="maxRating">Max Rating</label>
+          <select
+            id="maxRating"
+            value={filters.maxRating}
+            onChange={(e) =>
+              setFilters({ ...filters, maxRating: Number(e.target.value) })
             }
+            className="w-full p-2 border rounded"
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Max rating" />
-            </SelectTrigger>
-            <SelectContent>
-              {[1, 2, 3, 4, 5].map((rating) => (
-                <SelectItem key={rating} value={rating.toString()}>
-                  {rating} Stars
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            {[1, 2, 3, 4, 5].map((rating) => (
+              <option key={rating} value={rating}>
+                {rating} Stars
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
       <div>
-        <Label htmlFor="sortBy">Sort By</Label>
-        <Select
+        <label htmlFor="sortBy">Sort By</label>
+        <select
+          id="sortBy"
           value={filters.sortBy}
-          onValueChange={(value: "price" | "rating" | "priceByRating") =>
-            setFilters({ ...filters, sortBy: value })
+          onChange={(e) =>
+            setFilters({
+              ...filters,
+              sortBy: e.target.value as "price" | "rating" | "priceByRating",
+            })
           }
+          className="w-full p-2 border rounded"
         >
-          <SelectTrigger>
-            <SelectValue placeholder="Sort by..." />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="price">Price</SelectItem>
-            <SelectItem value="rating">Rating</SelectItem>
-            <SelectItem value="priceByRating">Price by Rating</SelectItem>
-          </SelectContent>
-        </Select>
+          <option value="price">Price</option>
+          <option value="rating">Rating</option>
+          <option value="priceByRating">Price by Rating</option>
+        </select>
       </div>
 
-      <Button variant="outline" className="w-full" onClick={useDefaultSettings}>
+      <button
+        onClick={useDefaultSettings}
+        className="w-full p-2 border rounded hover:bg-gray-100"
+      >
         Use Default Settings
-      </Button>
+      </button>
     </div>
   );
 }
