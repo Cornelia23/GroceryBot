@@ -4,8 +4,7 @@ import { Label } from "./ui/label";
 import { Plus, X, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import type { GroceryItem } from "../App";
-import mockProducts from "../../public/mockProduct.json";
-import { ProductCard } from "./ProductCard"; // Import the ProductCard component
+import { ProductCard } from "./ProductCard";
 import { Product } from "./Product.ts";
 
 interface GroceryListProps {
@@ -16,38 +15,67 @@ interface GroceryListProps {
 export function GroceryList({ items, setItems }: GroceryListProps) {
   const [newItem, setNewItem] = useState("");
   const [newQuantity, setNewQuantity] = useState(1);
-  const [errorMessage, setErrorMessage] = useState(""); // State for error message
-  const [matchedProduct, setMatchedProduct] = useState<Product | null>(null); // State to hold the matched product
+  const [errorMessage, setErrorMessage] = useState("");
+  const [matchedProducts, setMatchedProducts] = useState<Product[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const addItem = () => {
-    const foundProduct = mockProducts.find((product) =>
-      product.name.toLowerCase().includes(newItem.toLowerCase())
-    );
+  const addItem = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:3233/grocery?item=${encodeURIComponent(newItem)}`
+      );
 
-    if (foundProduct) {
-      // Set the matched product to display in the ProductCard
-      setMatchedProduct(foundProduct);
-    } else {
-      setErrorMessage(`Item "${newItem}" not found in the product list.`); // Set the error message
+      if (!response.ok) {
+        throw new Error("Failed to fetch products");
+      }
+
+      const data = await response.json();
+
+      if (data.products && data.products.length > 0) {
+        // Convert API response to Product format
+        const products = data.products.map((product: any) => ({
+          name: product.name,
+          price: product.price,
+          customerReview: product.customerReview,
+          customerReviewCount: product.customerReviewCount,
+          image: product.image,
+          boughtInfo: product.boughtInfo,
+          // Convert rating string "4.5 out of 5 stars" to number
+          rating: parseFloat(product.customerReview?.split(" ")[0]) || 0,
+        }));
+
+        setMatchedProducts(products);
+        setSelectedProduct(products[0]);
+        setErrorMessage("");
+      } else {
+        setErrorMessage(`No products found for "${newItem}"`);
+        setMatchedProducts([]);
+        setSelectedProduct(null);
+      }
+    } catch (error) {
+      setErrorMessage(
+        "Error fetching products. Please try again. (The backend server is probably not running.)"
+      );
+      setMatchedProducts([]);
+      setSelectedProduct(null);
     }
   };
-  const addItemToList = (selectedProduct: Product) => {
-    if (selectedProduct) {
-      // Only proceed if matchedProduct is not null
+
+  const addItemToList = (product: Product) => {
+    if (product) {
       setItems([
         ...items,
         {
           id: Math.random().toString(36).substring(7),
-          name: selectedProduct.name, // Use the full product name from the JSON
+          name: product.name,
           quantity: newQuantity,
         },
       ]);
-      setNewItem(""); // Reset input field
-      setNewQuantity(1); // Reset quantity
-      setMatchedProduct(null); // Clear matched product after adding
-      setErrorMessage(""); // Clear error message
-    } else {
-      setErrorMessage("Please select a valid product first.");
+      setNewItem("");
+      setNewQuantity(1);
+      setSelectedProduct(null);
+      setMatchedProducts([]);
+      setErrorMessage("");
     }
   };
 
@@ -97,10 +125,12 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
         )}
       </div>
 
-      {matchedProduct && (
+      {matchedProducts.length > 0 && (
         <ProductCard
-          matchedProduct={matchedProduct}
-          addItemToList={(product: Product) => addItemToList(product)} // Pass the product
+          matchedProducts={matchedProducts}
+          addItemToList={(product: Product) => addItemToList(product)}
+          selectedProduct={selectedProduct}
+          setSelectedProduct={(product: Product) => setSelectedProduct(product)}
         />
       )}
 
