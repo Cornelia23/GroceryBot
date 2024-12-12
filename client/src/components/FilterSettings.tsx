@@ -23,11 +23,17 @@ export function FilterSettingsPanel({
     setFilters(defaultSettings);
   };
 
+  const inputClasses =
+    "w-full p-2 border rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100";
+  const labelClasses = "text-gray-900 dark:text-gray-100";
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label htmlFor="minPrice">Min Price ($)</label>
+          <label htmlFor="minPrice" className={labelClasses}>
+            Min Price ($)
+          </label>
           <input
             id="minPrice"
             type="number"
@@ -39,11 +45,13 @@ export function FilterSettingsPanel({
               })
             }
             placeholder="Min price..."
-            className="w-full p-2 border rounded"
+            className={inputClasses}
           />
         </div>
         <div>
-          <label htmlFor="maxPrice">Max Price ($)</label>
+          <label htmlFor="maxPrice" className={labelClasses}>
+            Max Price ($)
+          </label>
           <input
             id="maxPrice"
             type="number"
@@ -55,13 +63,13 @@ export function FilterSettingsPanel({
               })
             }
             placeholder="Max price..."
-            className="w-full p-2 border rounded"
+            className={inputClasses}
           />
         </div>
       </div>
 
       <div>
-        <label>Stores</label>
+        <label className={labelClasses}>Stores</label>
         <div className="flex gap-4">
           <div className="flex items-center space-x-2">
             <input
@@ -71,7 +79,9 @@ export function FilterSettingsPanel({
               onChange={() => handleStoreToggle("Amazon")}
               className="w-4 h-4"
             />
-            <label htmlFor="amazon">Amazon</label>
+            <label htmlFor="amazon" className={labelClasses}>
+              Amazon
+            </label>
           </div>
           <div className="flex items-center space-x-2">
             <input
@@ -81,21 +91,25 @@ export function FilterSettingsPanel({
               onChange={() => handleStoreToggle("Walmart")}
               className="w-4 h-4"
             />
-            <label htmlFor="walmart">Walmart</label>
+            <label htmlFor="walmart" className={labelClasses}>
+              Walmart
+            </label>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label htmlFor="minRating">Min Rating</label>
+          <label htmlFor="minRating" className={labelClasses}>
+            Min Rating
+          </label>
           <select
             id="minRating"
             value={filters.minRating}
             onChange={(e) =>
               setFilters({ ...filters, minRating: Number(e.target.value) })
             }
-            className="w-full p-2 border rounded"
+            className={inputClasses}
           >
             {[1, 2, 3, 4, 5].map((rating) => (
               <option key={rating} value={rating}>
@@ -105,14 +119,16 @@ export function FilterSettingsPanel({
           </select>
         </div>
         <div>
-          <label htmlFor="maxRating">Max Rating</label>
+          <label htmlFor="maxRating" className={labelClasses}>
+            Max Rating
+          </label>
           <select
             id="maxRating"
             value={filters.maxRating}
             onChange={(e) =>
               setFilters({ ...filters, maxRating: Number(e.target.value) })
             }
-            className="w-full p-2 border rounded"
+            className={inputClasses}
           >
             {[1, 2, 3, 4, 5].map((rating) => (
               <option key={rating} value={rating}>
@@ -124,7 +140,9 @@ export function FilterSettingsPanel({
       </div>
 
       <div>
-        <label htmlFor="sortBy">Sort By</label>
+        <label htmlFor="sortBy" className={labelClasses}>
+          Sort By
+        </label>
         <select
           id="sortBy"
           value={filters.sortBy}
@@ -134,7 +152,7 @@ export function FilterSettingsPanel({
               sortBy: e.target.value as "price" | "rating" | "priceByRating",
             })
           }
-          className="w-full p-2 border rounded"
+          className={inputClasses}
         >
           <option value="price">Price</option>
           <option value="rating">Rating</option>
@@ -144,7 +162,7 @@ export function FilterSettingsPanel({
 
       <button
         onClick={useDefaultSettings}
-        className="w-full p-2 border rounded hover:bg-gray-100"
+        className="w-full p-2 border rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700"
       >
         Use Default Settings
       </button>
