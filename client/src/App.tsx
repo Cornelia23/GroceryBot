@@ -15,6 +15,9 @@ import { Separator } from "./components/ui/separator";
 import { Button } from "./components/ui/button";
 import { Search } from "lucide-react";
 import { Product } from "./components/Product";
+import { FilterSettings, defaultSettings } from "./types/FilterSettings";
+import { FilterSettingsPanel } from "./components/FilterSettings";
+
 export interface GroceryItem {
   id: string;
   name: string;
@@ -35,8 +38,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<StoreResult[]>([]);
   const [error, setError] = useState<string | null>(null);
-
-
+  const [filters, setFilters] = useState<FilterSettings>(defaultSettings);
 
   const handleSubmit = async () => {
     if (items.length === 0 || !location) return;
@@ -95,6 +97,8 @@ function App() {
         </CardHeader>
         <CardContent className="space-y-6">
           <GroceryList items={items} setItems={setItems} />
+          <Separator />
+          <FilterSettingsPanel filters={filters} setFilters={setFilters} />
           <Separator />
           <LocationInput location={location} setLocation={setLocation} />
           <Separator />
