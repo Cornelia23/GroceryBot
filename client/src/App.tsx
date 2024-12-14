@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { GroceryList } from "./components/GroceryList";
 import { LocationInput } from "./components/LocationInput";
 import { StoreResults } from "./components/StoreResults";
@@ -32,9 +32,30 @@ export interface StoreResult {
   address: string;
 }
 
+interface StoredGroceryItem extends GroceryItem {
+  price: string;
+  totalCost: number;
+  store: string;
+}
+
+interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
+
+const STORAGE_KEY = 'grocerybot-items';
+
 function App() {
-  const [items, setItems] = useState<GroceryItem[]>([]);
-  const [location, setLocation] = useState("");
+  const [items, setItems] = useState<StoredGroceryItem[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items]);
+
+  const [location, setLocation] = useState<string | Coordinates>("");
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<StoreResult[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +67,18 @@ function App() {
     setIsLoading(true);
     setError(null);
     try {
+      // First, get nearest stores
+      const storeResponse = await fetch(
+        `http://localhost:3233/stores/nearest?latitude=${(location as Coordinates).latitude}&longitude=${(location as Coordinates).longitude}`
+      );
+
+      if (!storeResponse.ok) {
+        const errorData = await storeResponse.json();
+        throw new Error(errorData.message || 'Failed to fetch nearby stores');
+      }
+      const stores = await storeResponse.json();
+
+      // Then get prices for items
       const pricePromises = items.map(async (item) => {
         const response = await fetch(
           `http://localhost:3233/price?item=${encodeURIComponent(item.name)}`
@@ -66,15 +99,16 @@ function App() {
       const prices = await Promise.all(pricePromises);
       const totalPrice = prices.reduce((sum, item) => sum + item.price, 0);
 
-      setResults([
-        {
-          id: "1",
-          name: "Local Grocery Store",
-          distance: "0.5 miles",
-          totalPrice: totalPrice,
-          address: "123 Main St",
-        },
-      ]);
+      // Transform store results
+      const storeResults = stores.map((store: any) => ({
+        id: store.name.replace(/\s+/g, '-').toLowerCase(),
+        name: store.name,
+        distance: `${store.distance.toFixed(1)} miles`,
+        totalPrice: totalPrice,
+        address: `${store.address}, ${store.city}, ${store.state} ${store.zipCode}`
+      }));
+
+      setResults(storeResults);
     } catch (error) {
       console.error("Error fetching results:", error);
       setError(

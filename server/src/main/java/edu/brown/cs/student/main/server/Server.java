@@ -4,7 +4,9 @@ import static spark.Spark.after;
 
 import edu.brown.cs.student.main.server.Handlers.GroceryItemHandler;
 import edu.brown.cs.student.main.server.Handlers.MockedPriceProvider;
+import edu.brown.cs.student.main.server.Handlers.StoreLocatorHandler;
 import edu.brown.cs.student.main.server.Services.RapidAPIService;
+import edu.brown.cs.student.main.server.Services.StoreLocator;
 import spark.Spark;
 
 /** Main server class to handle network/api logic */
@@ -13,6 +15,7 @@ public class Server {
   static final int port = 3233;
 
   private final RapidAPIService rapidAPIService;
+  private final StoreLocator storeLocator;
 
   /**
    * Main constructor for the class
@@ -35,6 +38,9 @@ public class Server {
     // Define routes for the grocery functionality
     Spark.get("/grocery", new GroceryItemHandler(rapidAPIService));
     Spark.get("/price", new MockedPriceProvider(rapidAPIService));
+
+    storeLocator = new StoreLocator("src/main/data/walmart-locations.csv");
+    Spark.get("/stores/nearest", new StoreLocatorHandler(storeLocator));
 
     Spark.awaitInitialization();
   }
