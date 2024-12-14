@@ -7,9 +7,15 @@ import type { GroceryItem } from "../App";
 import { ProductCard } from "./ProductCard";
 import { Product } from "./Product.ts";
 
+interface StoredGroceryItem extends GroceryItem {
+  price: string;
+  totalCost: number;
+  store: string;
+}
+
 interface GroceryListProps {
-  items: GroceryItem[];
-  setItems: (items: GroceryItem[]) => void;
+  items: StoredGroceryItem[];
+  setItems: (items: StoredGroceryItem[]) => void;
 }
 
 export function GroceryList({ items, setItems }: GroceryListProps) {
@@ -30,6 +36,7 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
       }
 
       const data = await response.json();
+      console.log('API Response:', JSON.stringify(data, null, 2));
 
       if (data.products && data.products.length > 0) {
         // Convert API response to Product format
@@ -40,7 +47,7 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
           customerReviewCount: product.customerReviewCount,
           image: product.image,
           boughtInfo: product.boughtInfo,
-          // Convert rating string "4.5 out of 5 stars" to number
+          store: product.shippingMessage?.includes('Prime') ? 'Amazon' : 'Walmart',
           rating: parseFloat(product.customerReview?.split(" ")[0]) || 0,
         }));
 
@@ -63,12 +70,20 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
 
   const addItemToList = (product: Product) => {
     if (product) {
+      const price = product.price;
+      // Extract numeric price value (removing currency symbol)
+      const numericPrice = parseFloat(price.replace(/[^0-9.]/g, ''));
+      const totalCost = numericPrice * newQuantity;
+      
       setItems([
         ...items,
         {
           id: Math.random().toString(36).substring(7),
           name: product.name,
           quantity: newQuantity,
+          price: product.price,
+          totalCost: Number(totalCost.toFixed(2)), // Ensure we don't get floating point errors
+          store: product.store || 'Unknown Store'
         },
       ]);
       setNewItem("");
@@ -141,7 +156,7 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
             className="flex items-center gap-2 bg-muted p-2 rounded-md"
           >
             <span className="flex-1">
-              {item.name} ({item.quantity})
+              {item.name} ({item.quantity}) - {item.store} - {item.price}
             </span>
             <Button
               variant="ghost"
