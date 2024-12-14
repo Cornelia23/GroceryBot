@@ -28,7 +28,12 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
   const addItem = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3233/grocery?item=${encodeURIComponent(newItem)}`
+        
+        //RapidAPI endpoint
+        //`http://localhost:3233/grocery?item=${encodeURIComponent(newItem)}`
+
+        //SerpAPI endpoint
+        `http://localhost:3233/serpapi?item=${encodeURIComponent(newItem)}`
       );
 
       if (!response.ok) {
@@ -38,17 +43,41 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
       const data = await response.json();
       console.log('API Response:', JSON.stringify(data, null, 2));
 
-      if (data.products && data.products.length > 0) {
+        // Log shopping_results specifically
+        if (data.shopping_results) {
+            console.log('Shopping Results:', JSON.stringify(data.shopping_results, null, 2));
+        } else {
+            console.error('No shopping_results field in API response:', data);
+        }
+
+      //Uncomment below to use RapidAPI format
+
+      //if (data.products && data.products.length > 0) {
         // Convert API response to Product format
-        const products = data.products.map((product: any) => ({
-          name: product.name,
-          price: product.price,
-          customerReview: product.customerReview,
-          customerReviewCount: product.customerReviewCount,
-          image: product.image,
-          boughtInfo: product.boughtInfo,
-          store: product.shippingMessage?.includes('Prime') ? 'Amazon' : 'Walmart',
-          rating: parseFloat(product.customerReview?.split(" ")[0]) || 0,
+        // const products = data.products.map((product: any) => ({
+        //   name: product.name,
+        //   price: product.price,
+        //   customerReview: product.customerReview,
+        //   customerReviewCount: product.customerReviewCount,
+        //   image: product.image,
+        //   boughtInfo: product.boughtInfo,
+        //   store: product.shippingMessage?.includes('Prime') ? 'Amazon' : 'Walmart',
+        //   rating: parseFloat(product.customerReview?.split(" ")[0]) || 0,
+
+        //Uncomment below to use SerpAPI format
+
+        if (data.shopping_results && data.shopping_results.length > 0) {
+          const products = data.shopping_results.map((product: any) => ({
+            name: product.title,
+            price: product.extracted_price
+              ? `$${product.extracted_price.toFixed(2)}`
+              : "Unknown",
+            customerReview: `${product.rating || "N/A"} stars`,
+            customerReviewCount: product.reviews || 0,
+            image: product.thumbnail,
+            boughtInfo: "N/A", // SerpAPI doesn't provide specific purchase info
+            store: product.source || "Unknown",
+            rating: product.rating || 0,
         }));
 
         setMatchedProducts(products);
