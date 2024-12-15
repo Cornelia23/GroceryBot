@@ -104,6 +104,11 @@ export function LocationInput({ location, setLocation }: LocationInputProps) {
         console.log("Converting ZIP code:", zipCode);
         const coordinates = await convertZipToCoordinates(zipCode);
         console.log("Coordinates:", coordinates);
+        
+        // Get location details after getting coordinates
+        const details = await getLocationDetails(coordinates);
+        setLocationDetails(details);
+        
         setLocation(coordinates);
         setError(null);
       } catch (error) {
@@ -158,7 +163,14 @@ export function LocationInput({ location, setLocation }: LocationInputProps) {
           {typeof location === "string" ? (
             <p>ZIP Code: {location}</p>
           ) : (
-            <p>Coordinates: {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}</p>
+            <>
+              <p>Coordinates: {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}</p>
+              {locationDetails && (
+                <p className="text-muted-foreground mt-1">
+                  {locationDetails.city}, {locationDetails.state}
+                </p>
+              )}
+            </>
           )}
         </div>
       )}

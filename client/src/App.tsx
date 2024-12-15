@@ -87,6 +87,14 @@ function App() {
         throw new Error(errorData.message || "Failed to fetch nearby stores");
       }
       const stores = await storeResponse.json();
+      console.log('Received stores:', stores);
+      stores.forEach((store: any) => {
+        console.log('Store name:', store.name);
+      });
+
+      if (!Array.isArray(stores) || stores.length === 0) {
+        throw new Error("No stores found nearby");
+      }
 
       // Then get prices for items
       const pricePromises = items.map(async (item) => {
@@ -109,15 +117,15 @@ function App() {
       const prices = await Promise.all(pricePromises);
       const totalPrice = prices.reduce((sum, item) => sum + item.price, 0);
 
-      // Transform store results
       const storeResults = stores.map((store: any) => ({
-        id: store.name.replace(/\s+/g, "-").toLowerCase(),
+        id: store.id,  // Use the server-provided ID
         name: store.name,
         distance: `${store.distance.toFixed(1)} miles`,
         totalPrice: totalPrice,
         address: `${store.address}, ${store.city}, ${store.state} ${store.zipCode}`,
       }));
 
+      console.log('Transformed store results:', storeResults);
       setResults(storeResults);
     } catch (error) {
       console.error("Error fetching results:", error);

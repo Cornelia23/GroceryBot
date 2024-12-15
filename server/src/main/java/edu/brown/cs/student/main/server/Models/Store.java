@@ -1,6 +1,7 @@
 package edu.brown.cs.student.main.server.Models;
 
 public class Store {
+    private final String id;
     private final double latitude;
     private final double longitude;
     private final String name;
@@ -10,8 +11,9 @@ public class Store {
     private final String zipCode;
     private double distance;
 
-    public Store(double latitude, double longitude, String name, String address, 
+    public Store(String id, double latitude, double longitude, String name, String address, 
                 String city, String state, String zipCode) {
+        this.id = id;
         this.latitude = latitude;
         this.longitude = longitude;
         this.name = name;
@@ -21,6 +23,7 @@ public class Store {
         this.zipCode = zipCode;
     }
 
+    public String getId() { return id; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
     public String getName() { return name; }

@@ -26,7 +26,7 @@ public class StoreLocatorHandler implements Route {
         try {
             double latitude = Double.parseDouble(request.queryParams("latitude"));
             double longitude = Double.parseDouble(request.queryParams("longitude"));
-            List<Store> nearestStores = storeLocator.findNearestStores(latitude, longitude, 5);
+            List<Store> nearestStores = storeLocator.findNearestStores(latitude, longitude, 3);
             
             JsonAdapter<List<Store>> adapter = moshi.adapter(Types.newParameterizedType(List.class, Store.class));
             return adapter.toJson(nearestStores);

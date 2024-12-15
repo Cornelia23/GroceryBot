@@ -11,6 +11,13 @@ import edu.brown.cs.student.main.server.Services.SerpAPIService;
 import edu.brown.cs.student.main.server.Services.StoreLocator;
 import spark.Spark;
 
+import java.io.File;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /** Main server class to handle network/api logic */
 public class Server {
 
@@ -45,7 +52,19 @@ public class Server {
     Spark.get("/price", new MockedPriceProvider(rapidAPIService));
     Spark.get("/serpapi", new SerpAPIHandler(serpAPIService));
 
-    storeLocator = new StoreLocator("src/main/data/walmart-locations.csv");
+    try {
+        List<String> storeFiles = Arrays.asList(
+            "walmart-locations.csv",
+            "whole-foods-locations.csv"
+        );
+        storeLocator = new StoreLocator(storeFiles.stream()
+            .map(this::getResourcePath)
+            .collect(Collectors.toList()));
+    } catch (Exception e) {
+        System.err.println("Failed to load store locations: " + e.getMessage());
+        System.err.println("Current working directory: " + System.getProperty("user.dir"));
+        throw e;
+    }
     Spark.get("/stores/nearest", new StoreLocatorHandler(storeLocator));
 
     Spark.awaitInitialization();
@@ -61,4 +80,16 @@ public class Server {
     System.out.println("http://localhost:" + port);
     System.out.println("Server started; exiting main...");
   }
+
+  private String getResourcePath(String resourceName) {
+    System.out.println("Looking for resource: " + resourceName);
+    URL resourceUrl = getClass().getClassLoader().getResource(resourceName);
+    if (resourceUrl == null) {
+        throw new RuntimeException("Resource not found: " + resourceName);
+    }
+    String path = resourceUrl.getPath();
+    System.out.println("Found resource at: " + path);
+    return path;
+  }
+
 }
