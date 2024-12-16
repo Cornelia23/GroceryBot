@@ -11,7 +11,7 @@ export const defaultSettings: FilterSettings = {
   minPrice: null,
   maxPrice: null,
   stores: ["Amazon", "Walmart"],
-  minRating: 3,
+  minRating: 1,
   maxRating: 5,
-  sortBy: "priceByRating",
+  sortBy: "price",
 };

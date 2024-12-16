@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { GroceryItem } from "../App";
 import { ProductCard } from "./ProductCard";
 import { Product } from "./Product.ts";
+import { FilterSettingsType } from "../App";
 
 interface StoredGroceryItem extends GroceryItem {
   price: string;
@@ -16,22 +17,23 @@ interface StoredGroceryItem extends GroceryItem {
 interface GroceryListProps {
   items: StoredGroceryItem[];
   setItems: (items: StoredGroceryItem[]) => void;
+  filters: FilterSettingsType;
 }
 
-export function GroceryList({ items, setItems }: GroceryListProps) {
+type PriceRange = number | undefined;
+
+export function GroceryList({ items, setItems, filters }: GroceryListProps) {
   const [newItem, setNewItem] = useState("");
   const [newQuantity, setNewQuantity] = useState(1);
   const [errorMessage, setErrorMessage] = useState("");
   const [matchedProducts, setMatchedProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [minPrice, setMinPrice] = useState<number | null>(null);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
   const addItem = async () => {
     try {
       const response = await fetch(
-        //RapidAPI endpoint
-        //`http://localhost:3233/grocery?item=${encodeURIComponent(newItem)}`
-
-        //SerpAPI endpoint
         `http://localhost:3233/serpapi?item=${encodeURIComponent(newItem)}`
       );
 
@@ -40,36 +42,9 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
       }
 
       const data = await response.json();
-      console.log("API Response:", JSON.stringify(data, null, 2));
-
-      // Log shopping_results specifically
-      if (data.shopping_results) {
-        console.log(
-          "Shopping Results:",
-          JSON.stringify(data.shopping_results, null, 2)
-        );
-      } else {
-        console.error("No shopping_results field in API response:", data);
-      }
-
-      //Uncomment below to use RapidAPI format
-
-      //if (data.products && data.products.length > 0) {
-      // Convert API response to Product format
-      // const products = data.products.map((product: any) => ({
-      //   name: product.name,
-      //   price: product.price,
-      //   customerReview: product.customerReview,
-      //   customerReviewCount: product.customerReviewCount,
-      //   image: product.image,
-      //   boughtInfo: product.boughtInfo,
-      //   store: product.shippingMessage?.includes('Prime') ? 'Amazon' : 'Walmart',
-      //   rating: parseFloat(product.customerReview?.split(" ")[0]) || 0,
-
-      //Uncomment below to use SerpAPI format
 
       if (data.shopping_results && data.shopping_results.length > 0) {
-        const products = data.shopping_results.map((product: any) => ({
+        let products = data.shopping_results.map((product: any) => ({
           name: product.title,
           price: product.extracted_price
             ? `$${product.extracted_price.toFixed(2)}`
@@ -77,23 +52,45 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
           customerReview: `${product.rating || "N/A"} stars`,
           customerReviewCount: product.reviews || 0,
           image: product.thumbnail,
-          boughtInfo: "N/A", // SerpAPI doesn't provide specific purchase info
+          boughtInfo: "N/A",
           store: product.source || "Unknown",
           rating: product.rating || 0,
         }));
 
-        setMatchedProducts(products);
-        setSelectedProduct(products[0]);
-        setErrorMessage("");
+        // Filter products by both price and rating
+        products = products.filter((product: Product) => {
+          // Price filtering
+          const price = parseFloat(product.price.replace(/[^0-9.]/g, ""));
+          const meetsMinPrice = minPrice === null || price >= minPrice;
+          const meetsMaxPrice = maxPrice === null || price <= maxPrice;
+
+          // Rating filtering
+          const meetsMinRating = product.rating >= filters.minRating;
+          const meetsMaxRating = product.rating <= filters.maxRating;
+
+          return (
+            meetsMinPrice && meetsMaxPrice && meetsMinRating && meetsMaxRating
+          );
+        });
+
+        if (products.length > 0) {
+          setMatchedProducts(products);
+          setSelectedProduct(products[0]);
+          setErrorMessage("");
+        } else {
+          setErrorMessage(
+            "No products found within the specified price and rating ranges"
+          );
+          setMatchedProducts([]);
+          setSelectedProduct(null);
+        }
       } else {
         setErrorMessage(`No products found for "${newItem}"`);
         setMatchedProducts([]);
         setSelectedProduct(null);
       }
     } catch (error) {
-      setErrorMessage(
-        "Error fetching products. Please try again. (The backend server is probably not running.)"
-      );
+      setErrorMessage("Error fetching products. Please try again.");
       setMatchedProducts([]);
       setSelectedProduct(null);
     }
@@ -135,11 +132,41 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
     }
   };
 
+  const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const numberValue = value === "" ? null : parseFloat(value);
+    setMinPrice(numberValue);
+  };
+
+  const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const numberValue = value === "" ? null : parseFloat(value);
+    setMaxPrice(numberValue);
+  };
+
   return (
     <div className="space-y-4">
       <div>
         <Label htmlFor="grocery-list">Grocery List</Label>
         <div className="flex gap-2 mt-1.5">
+          <Input
+            type="number"
+            placeholder="Min $"
+            value={minPrice === null ? "" : minPrice}
+            onChange={handleMinPriceChange}
+            className="w-24"
+            step="0.01"
+            min="0"
+          />
+          <Input
+            type="number"
+            placeholder="Max $"
+            value={maxPrice === null ? "" : maxPrice}
+            onChange={handleMaxPriceChange}
+            className="w-24"
+            step="0.01"
+            min="0"
+          />
           <Input
             id="grocery-list"
             placeholder="Add item..."
@@ -177,6 +204,8 @@ export function GroceryList({ items, setItems }: GroceryListProps) {
           addItemToList={(product: Product) => addItemToList(product)}
           selectedProduct={selectedProduct}
           setSelectedProduct={(product: Product) => setSelectedProduct(product)}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
         />
       )}
 

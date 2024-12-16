@@ -87,9 +87,9 @@ function App() {
         throw new Error(errorData.message || "Failed to fetch nearby stores");
       }
       const stores = await storeResponse.json();
-      console.log('Received stores:', stores);
+      console.log("Received stores:", stores);
       stores.forEach((store: any) => {
-        console.log('Store name:', store.name);
+        console.log("Store name:", store.name);
       });
 
       if (!Array.isArray(stores) || stores.length === 0) {
@@ -118,14 +118,14 @@ function App() {
       const totalPrice = prices.reduce((sum, item) => sum + item.price, 0);
 
       const storeResults = stores.map((store: any) => ({
-        id: store.id,  // Use the server-provided ID
+        id: store.id, // Use the server-provided ID
         name: store.name,
         distance: `${store.distance.toFixed(1)} miles`,
         totalPrice: totalPrice,
         address: `${store.address}, ${store.city}, ${store.state} ${store.zipCode}`,
       }));
 
-      console.log('Transformed store results:', storeResults);
+      console.log("Transformed store results:", storeResults);
       setResults(storeResults);
     } catch (error) {
       console.error("Error fetching results:", error);
@@ -204,7 +204,11 @@ function App() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <GroceryList items={items} setItems={setItems} />
+              <GroceryList
+                items={items}
+                setItems={setItems}
+                filters={filters}
+              />
               <Separator />
               <FilterSettingsPanel filters={filters} setFilters={setFilters} />
               <Separator />

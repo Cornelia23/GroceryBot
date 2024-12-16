@@ -29,45 +29,6 @@ export function FilterSettingsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="minPrice" className={labelClasses}>
-            Min Price ($)
-          </label>
-          <input
-            id="minPrice"
-            type="number"
-            value={filters.minPrice || ""}
-            onChange={(e) =>
-              setFilters({
-                ...filters,
-                minPrice: e.target.value ? Number(e.target.value) : null,
-              })
-            }
-            placeholder="Min price..."
-            className={inputClasses}
-          />
-        </div>
-        <div>
-          <label htmlFor="maxPrice" className={labelClasses}>
-            Max Price ($)
-          </label>
-          <input
-            id="maxPrice"
-            type="number"
-            value={filters.maxPrice || ""}
-            onChange={(e) =>
-              setFilters({
-                ...filters,
-                maxPrice: e.target.value ? Number(e.target.value) : null,
-              })
-            }
-            placeholder="Max price..."
-            className={inputClasses}
-          />
-        </div>
-      </div>
-
       <div>
         <label className={labelClasses}>Stores</label>
         <div className="flex gap-4">
