@@ -38,9 +38,7 @@ export function LocationInput({ location, setLocation }: LocationInputProps) {
         `https://api.opencagedata.com/geocode/v1/json?q=${zipCode}&countrycode=us&key=${API_KEY}`
       );
       
-      console.log("API Response status:", response.status);
       const data = await response.json();
-      console.log("API Response data:", data);
       
       if (data.status?.code !== undefined) {
         console.error("API Error status:", data.status);
@@ -48,7 +46,6 @@ export function LocationInput({ location, setLocation }: LocationInputProps) {
       
       if (data.results && data.results.length > 0) {
         const { lat, lng } = data.results[0].geometry;
-        console.log("Successfully converted to coordinates:", { lat, lng });
         return {
           latitude: lat,
           longitude: lng
@@ -101,9 +98,7 @@ export function LocationInput({ location, setLocation }: LocationInputProps) {
       setError("Please enter a valid 5-digit ZIP code");
     } else {
       try {
-        console.log("Converting ZIP code:", zipCode);
         const coordinates = await convertZipToCoordinates(zipCode);
-        console.log("Coordinates:", coordinates);
         
         // Get location details after getting coordinates
         const details = await getLocationDetails(coordinates);
@@ -205,9 +200,9 @@ export function LocationInput({ location, setLocation }: LocationInputProps) {
         <div>
           <Button
             onClick={getCurrentLocation}
-            variant="outline"
+            variant="secondary"
             disabled={isLocating}
-            className="w-full"
+            className="w-full bg-gray-100 text-black"
           >
             <MapPin className="h-4 w-4 mr-2" />
             {isLocating ? "Locating..." : "Use My Location"}

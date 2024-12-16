@@ -22,10 +22,8 @@ public class StoreLocator {
 
     private List<Store> loadStoresFromCSV(String csvPath) {
         List<Store> stores = new ArrayList<>();
-        System.out.println("Loading stores from: " + csvPath);
         try (BufferedReader reader = new BufferedReader(new FileReader(csvPath))) {
             String header = reader.readLine(); // Skip header
-            System.out.println("CSV Header: " + header);
             String line;
             int lineCount = 0;
             while ((line = reader.readLine()) != null) {
@@ -55,16 +53,6 @@ public class StoreLocator {
                         storeState,
                         zipCode
                     );
-                    if (csvPath.contains("whole-foods")) {
-                        System.out.println("Created Whole Foods store: " + 
-                            "\nName: " + store.getName() +
-                            "\nAddress: " + store.getAddress() +
-                            "\nCity: " + store.getCity() +
-                            "\nState: " + store.getState() +
-                            "\nZip: " + store.getZipCode() +
-                            "\nLat/Long: " + store.getLatitude() + ", " + store.getLongitude() +
-                            "\n-------------------");
-                    }
                     stores.add(store);
                     lineCount++;
                 } catch (Exception e) {
@@ -72,16 +60,13 @@ public class StoreLocator {
                     System.err.println("Error details: " + e.getMessage());
                 }
             }
-            System.out.println("Successfully loaded " + lineCount + " stores from " + csvPath);
         } catch (IOException e) {
             System.err.println("Error reading CSV file: " + e.getMessage());
         }
         return stores;
     }
 
-    public List<Store> findNearestStores(double latitude, double longitude, int limitPerType) {
-        System.out.println("Starting store search...");
-        
+    public List<Store> findNearestStores(double latitude, double longitude, int limitPerType) {        
         List<Store> storesWithDistances = stores.stream()
             .map(store -> {
                 double distance = calculateDistance(
@@ -93,19 +78,11 @@ public class StoreLocator {
             })
             .filter(store -> store.getDistance() <= 10.0)
             .collect(Collectors.toList());
-
-        System.out.println("Found " + storesWithDistances.size() + " total stores within 10 miles");
-
         // Separate and sort Whole Foods stores first
         List<Store> wholeFoodsStores = storesWithDistances.stream()
             .filter(store -> {
                 System.out.println("Checking store name: " + store.getName());
                 boolean isWholeFoods = store.getName().contains("Whole Foods:");
-                if (isWholeFoods) {
-                    System.out.println("Found Whole Foods store: " + store.getName());
-                } else {
-                    System.out.println("Not a Whole Foods store: " + store.getName());
-                }
                 return isWholeFoods;
             })
             .sorted(Comparator.comparingDouble(Store::getDistance))
@@ -118,16 +95,11 @@ public class StoreLocator {
         List<Store> walmartStores = storesWithDistances.stream()
             .filter(store -> {
                 boolean isWalmart = store.getName().contains("Walmart:");
-                if (isWalmart) {
-                    System.out.println("Found Walmart store: " + store.getName());
-                }
                 return isWalmart;
             })
             .sorted(Comparator.comparingDouble(Store::getDistance))
             .limit(limitPerType)
             .collect(Collectors.toList());
-
-        System.out.println("Found " + walmartStores.size() + " Walmart stores");
 
         List<Store> combinedStores = new ArrayList<>();
         combinedStores.addAll(wholeFoodsStores);
