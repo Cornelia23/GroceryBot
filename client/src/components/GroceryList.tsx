@@ -31,6 +31,39 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
   const [minPrice, setMinPrice] = useState<number | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
+  const sortProducts = (products: Product[]) => {
+    switch (filters.sortBy) {
+      case "price":
+        return products.sort((a, b) => {
+          const priceA = parseFloat(a.price.replace(/[^0-9.]/g, ""));
+          const priceB = parseFloat(b.price.replace(/[^0-9.]/g, ""));
+          return priceA - priceB;
+        });
+
+      case "rating":
+        return products.sort((a, b) => {
+          // Sort by rating (highest first), then by number of reviews as tiebreaker
+          if (b.rating === a.rating) {
+            return (b.customerReviewCount || 0) - (a.customerReviewCount || 0);
+          }
+          return b.rating - a.rating;
+        });
+
+      case "priceByRating":
+        return products.sort((a, b) => {
+          const priceA = parseFloat(a.price.replace(/[^0-9.]/g, ""));
+          const priceB = parseFloat(b.price.replace(/[^0-9.]/g, ""));
+          // Calculate a score where lower price and higher rating is better
+          const scoreA = priceA / (a.rating || 1);
+          const scoreB = priceB / (b.rating || 1);
+          return scoreA - scoreB;
+        });
+
+      default:
+        return products;
+    }
+  };
+
   const addItem = async () => {
     try {
       const response = await fetch(
@@ -59,12 +92,10 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
 
         // Filter products by both price and rating
         products = products.filter((product: Product) => {
-          // Price filtering
           const price = parseFloat(product.price.replace(/[^0-9.]/g, ""));
           const meetsMinPrice = minPrice === null || price >= minPrice;
           const meetsMaxPrice = maxPrice === null || price <= maxPrice;
 
-          // Rating filtering
           const meetsMinRating = product.rating >= filters.minRating;
           const meetsMaxRating = product.rating <= filters.maxRating;
 
@@ -73,14 +104,15 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
           );
         });
 
+        // Sort the filtered products
+        products = sortProducts(products);
+
         if (products.length > 0) {
           setMatchedProducts(products);
           setSelectedProduct(products[0]);
           setErrorMessage("");
         } else {
-          setErrorMessage(
-            "No products found within the specified price and rating ranges"
-          );
+          setErrorMessage("No products found within the specified criteria");
           setMatchedProducts([]);
           setSelectedProduct(null);
         }
