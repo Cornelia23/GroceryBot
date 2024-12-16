@@ -70,7 +70,14 @@ function App() {
   const [filters, setFilters] = useState<FilterSettings>(defaultSettings);
 
   const handleSubmit = async () => {
-    if (items.length === 0 || !location) return;
+    console.log("handleSubmit called");
+    console.log("Current items:", items);
+    console.log("Current location:", location);
+
+    if (items.length === 0 || !location) {
+      console.log("Returning early - no items or no location");
+      return;
+    }
 
     setIsLoading(true);
     setError(null);
@@ -105,6 +112,7 @@ function App() {
           throw new Error(`Failed to get price for ${item.name}`);
         }
         const data = await response.json();
+        console.log(`Price data for ${item.name}:`, data);
         if (data.error) {
           throw new Error(data.error);
         }
@@ -115,10 +123,12 @@ function App() {
       });
 
       const prices = await Promise.all(pricePromises);
+      console.log("All prices:", prices);
       const totalPrice = prices.reduce((sum, item) => sum + item.price, 0);
+      console.log("Total price:", totalPrice);
 
       const storeResults = stores.map((store: any) => ({
-        id: store.id, // Use the server-provided ID
+        id: store.id,
         name: store.name,
         distance: `${store.distance.toFixed(1)} miles`,
         totalPrice: totalPrice,
@@ -228,6 +238,15 @@ function App() {
               {results.length > 0 && (
                 <>
                   <Separator />
+                  <div className="text-center py-4">
+                    <h3 className="text-xl font-semibold">Total Price</h3>
+                    <p className="text-2xl">
+                      {new Intl.NumberFormat("en-US", {
+                        style: "currency",
+                        currency: "USD",
+                      }).format(results[0].totalPrice)}
+                    </p>
+                  </div>
                   <StoreResults results={results} />
                 </>
               )}
