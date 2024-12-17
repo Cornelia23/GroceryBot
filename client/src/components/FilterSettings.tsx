@@ -20,7 +20,12 @@ export function FilterSettingsPanel({
   };
 
   const useDefaultSettings = () => {
-    setFilters(defaultSettings);
+    setFilters({
+      ...defaultSettings,
+      minRating: 3,
+      maxRating: 5,
+      sortBy: "priceByRating",
+    });
   };
 
   const inputClasses =
