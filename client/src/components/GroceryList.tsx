@@ -1,12 +1,15 @@
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { Plus, X, AlertCircle } from "lucide-react";
+import { Plus, X, AlertCircle, Minus } from "lucide-react";
 import { useState } from "react";
 import type { GroceryItem } from "../App";
 import { ProductCard } from "./ProductCard";
 import { Product } from "./Product.ts";
 import { FilterSettingsType } from "../App";
+import { Loader2 } from "lucide-react"; // Import Loader2 for a spinning icon
+
+// Add a new loading state
 
 interface StoredGroceryItem extends GroceryItem {
   price: string;
@@ -30,6 +33,7 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [minPrice, setMinPrice] = useState<number | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const sortProducts = (products: Product[]) => {
     switch (filters.sortBy) {
@@ -63,70 +67,79 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
         return products;
     }
   };
+  const updateQuantity = (id: string, newQuantity: number) => {
+    setItems(
+      items.map((item) =>
+        item.id === id ? { ...item, quantity: newQuantity } : item
+      )
+    );
+  };
 
-  const addItem = async () => {
-    try {
-      const response = await fetch(
-        `http://localhost:3233/serpapi?item=${encodeURIComponent(newItem)}`
-      );
+const addItem = async () => {
+  setLoading(true); // Set loading to true when starting the fetch
+  try {
+    const response = await fetch(
+      `http://localhost:3233/serpapi?item=${encodeURIComponent(newItem)}`
+    );
 
-      if (!response.ok) {
-        throw new Error("Failed to fetch products");
-      }
+    if (!response.ok) {
+      throw new Error("Failed to fetch products");
+    }
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (data.shopping_results && data.shopping_results.length > 0) {
-        let products = data.shopping_results.map((product: any) => ({
-          name: product.title,
-          price: product.extracted_price
-            ? `$${product.extracted_price.toFixed(2)}`
-            : "Unknown",
-          customerReview: `${product.rating || "N/A"} stars`,
-          customerReviewCount: product.reviews || 0,
-          image: product.thumbnail,
-          boughtInfo: "N/A",
-          store: product.source || "Unknown",
-          rating: product.rating || 0,
-        }));
+    if (data.shopping_results && data.shopping_results.length > 0) {
+      let products = data.shopping_results.map((product: any) => ({
+        name: product.title,
+        price: product.extracted_price
+          ? `$${product.extracted_price.toFixed(2)}`
+          : "Unknown",
+        customerReview: `${product.rating || "N/A"} stars`,
+        customerReviewCount: product.reviews || 0,
+        image: product.thumbnail,
+        boughtInfo: "N/A",
+        store: product.source || "Unknown",
+        rating: product.rating || 0,
+      }));
 
-        // Filter products by both price and rating
-        products = products.filter((product: Product) => {
-          const price = parseFloat(product.price.replace(/[^0-9.]/g, ""));
-          const meetsMinPrice = minPrice === null || price >= minPrice;
-          const meetsMaxPrice = maxPrice === null || price <= maxPrice;
+      // Apply filters and sorting
+      products = products.filter((product: Product) => {
+        const price = parseFloat(product.price.replace(/[^0-9.]/g, ""));
+        const meetsMinPrice = minPrice === null || price >= minPrice;
+        const meetsMaxPrice = maxPrice === null || price <= maxPrice;
 
-          const meetsMinRating = product.rating >= filters.minRating;
-          const meetsMaxRating = product.rating <= filters.maxRating;
+        const meetsMinRating = product.rating >= filters.minRating;
+        const meetsMaxRating = product.rating <= filters.maxRating;
 
-          return (
-            meetsMinPrice && meetsMaxPrice && meetsMinRating && meetsMaxRating
-          );
-        });
+        return (
+          meetsMinPrice && meetsMaxPrice && meetsMinRating && meetsMaxRating
+        );
+      });
 
-        // Sort the filtered products
-        products = sortProducts(products);
+      products = sortProducts(products);
 
-        if (products.length > 0) {
-          setMatchedProducts(products);
-          setSelectedProduct(products[0]);
-          setErrorMessage("");
-        } else {
-          setErrorMessage("No products found within the specified criteria");
-          setMatchedProducts([]);
-          setSelectedProduct(null);
-        }
+      if (products.length > 0) {
+        setMatchedProducts(products);
+        setSelectedProduct(products[0]);
+        setErrorMessage("");
       } else {
-        setErrorMessage(`No products found for "${newItem}"`);
+        setErrorMessage("No products found within the specified criteria");
         setMatchedProducts([]);
         setSelectedProduct(null);
       }
-    } catch (error) {
-      setErrorMessage("Error fetching products. Please try again.");
+    } else {
+      setErrorMessage(`No products found for "${newItem}"`);
       setMatchedProducts([]);
       setSelectedProduct(null);
     }
-  };
+  } catch (error) {
+    setErrorMessage("Error fetching products. Please try again.");
+    setMatchedProducts([]);
+    setSelectedProduct(null);
+  } finally {
+    setLoading(false); // Set loading to false once the fetch is complete
+  }
+};
 
   const addItemToList = (product: Product) => {
     if (product) {
@@ -216,8 +229,12 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
             className="w-20"
             aria-label="Quantity"
           />
-          <Button onClick={addItem} size="icon">
-            <Plus className="h-4 w-4" />
+          <Button onClick={addItem} size="icon" disabled={loading}>
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" /> // Spinning loader icon
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
             <span className="sr-only">Add item</span>
           </Button>
         </div>
@@ -247,23 +264,56 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
             key={item.id}
             className="flex items-center gap-2 bg-muted p-2 rounded-md"
           >
-            <span className="flex-1">
-              {item.name} ({item.quantity}) - {item.store} - {item.price}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => removeItem(item.id)}
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">Remove {item.name}</span>
-            </Button>
+            <div className="flex items-center gap-4 w-full">
+              <div className="flex flex-col items-start gap-1 w-full">
+                <span className="font-medium">{item.name}</span>
+                <span className="text-sm text-gray-500">{item.store}</span>
+                <span className="font-medium">
+                  {"$"}
+                  {(Number(item.price.substring(1)) * item.quantity).toFixed(2)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {/* Minus Button */}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                  disabled={item.quantity <= 1}
+                >
+                  <Minus className="w-4 h-4" />
+                </Button>
+
+                {/* Quantity Display */}
+                <span className="w-6 text-center">{item.quantity}</span>
+
+                {/* Plus Button */}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                >
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Remove Button */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => removeItem(item.id)}
+              >
+                <X className="h-4 w-4" />
+                <span className="sr-only">Remove {item.name}</span>
+              </Button>
+            </div>
           </div>
         ))}
         {/* Reset Entire Cart Button */}
         {items.length > 0 && (
           <Button
-            variant="destructive"
+            variant="ghost"
             className="mt-4"
             onClick={() => setItems([])} // Clear the items array
           >
