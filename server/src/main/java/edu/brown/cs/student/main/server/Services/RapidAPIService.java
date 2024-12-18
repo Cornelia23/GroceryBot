@@ -15,7 +15,19 @@ public class RapidAPIService {
   }
 
   public String queryItem(String itemName) throws Exception {
-    String urlString = "https://" + apiHost + "/amazon?query=" + itemName;
+    // Query Amazon
+    String amazonResponse = queryItem("amazon", itemName);
+
+    // Query Walmart
+    String walmartResponse = queryItem("walmart", itemName);
+
+    // Combine both results into a single string
+    return "{ \"amazon\": " + cleanResponse(amazonResponse) + ", \"walmart\": " + cleanResponse(walmartResponse) + " }";
+
+  }
+
+  private String queryItem(String endpoint, String itemName) throws Exception {
+    String urlString = "https://" + apiHost + "/" + endpoint + "?query=" + itemName;
 
     URL url = new URL(urlString);
     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -25,7 +37,7 @@ public class RapidAPIService {
 
     int responseCode = conn.getResponseCode();
     if (responseCode != HttpURLConnection.HTTP_OK) {
-      throw new Exception("Failed to fetch data: HTTP code " + responseCode);
+      throw new Exception("Failed to fetch data from " + endpoint + ": HTTP code " + responseCode);
     }
 
     try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
@@ -37,6 +49,10 @@ public class RapidAPIService {
       return response.toString();
     }
   }
-
+  
+  private String cleanResponse(String response) {
+    // Escape quotes and control characters
+    return "\"" + response.replace("\"", "\\\"") + "\"";
+}
 
 }

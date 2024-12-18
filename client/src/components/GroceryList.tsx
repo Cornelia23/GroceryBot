@@ -35,6 +35,8 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
+  
+
   const sortProducts = (products: Product[]) => {
     switch (filters.sortBy) {
       case "price":
@@ -67,6 +69,9 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
         return products;
     }
   };
+
+  
+
   const updateQuantity = (id: string, newQuantity: number) => {
     setItems(
       items.map((item) =>
@@ -75,70 +80,76 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
     );
   };
 
-const addItem = async () => {
-  setLoading(true); // Set loading to true when starting the fetch
-  try {
-    const response = await fetch(
-      //RapidAPI endpoint
+  const addItem = async () => {
+    setLoading(true); // Start loading spinner
+    try {
+      const response = await fetch(
         `http://localhost:3233/grocery?item=${encodeURIComponent(newItem)}`
+      );
+  
+      if (!response.ok) {
+        throw new Error("Failed to fetch products");
+      }
+  
+      const data = await response.json();
+  
+      // Flatten the data structure
+      let products: Product[] = [];
+      for (const [store, storeData] of Object.entries(data)) {
+        if (storeData.products && Array.isArray(storeData.products)) {
+          // Add store name to each product
+          const storeProducts = storeData.products.map((product: any) => ({
+            name: product.name,
+            price: product.price,
+            customerReview: product.customerReview,
+            customerReviewCount: product.customerReviewCount,
+            image: product.image,
+            boughtInfo: product.boughtInfo,
+            store, // Add the store (amazon, walmart, etc.)
+            rating: parseFloat(product.customerReview?.split(" ")[0]) || 0, // Parse rating
+          }));
+          products = products.concat(storeProducts);
+        }
+      }
+  
+      products = products.filter((product: Product) => {
+        const isAmazon = product.store?.toLowerCase() === "amazon";
+        const isWalmart = product.store?.toLowerCase() === "walmart";
+      
+        const amazonFilter = filters.amazon ?? false;
+        const walmartFilter = filters.walmart ?? false;
+      
+        // Check if store filtering is enabled
+        const storeFilterEnabled = amazonFilter || walmartFilter;
 
-        //SerpAPI endpoint
-        //`http://localhost:3233/serpapi?item=${encodeURIComponent(newItem)}`
+        console.log("Product Store:", product.store);
+        console.log("Filters - Amazon:", filters.amazon, "Walmart:", filters.walmart);
 
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch products");
-    }
-
-    const data = await response.json();
-
-    //Uncomment below to use RapidAPI format
-
-      if (data.products && data.products.length > 0) {
-        //Convert API response to Product format
-        let products = data.products.map((product: any) => ({
-          name: product.name,
-          price: product.price,
-          customerReview: product.customerReview,
-          customerReviewCount: product.customerReviewCount,
-          image: product.image,
-          boughtInfo: product.boughtInfo,
-          store: product.shippingMessage?.includes('Prime') ? 'Amazon' : 'Walmart',
-          rating: parseFloat(product.customerReview?.split(" ")[0]) || 0,
-
-        //Uncomment below to use SerpAPI format
-
-    // if (data.shopping_results && data.shopping_results.length > 0) {
-    //   let products = data.shopping_results.map((product: any) => ({
-    //     name: product.title,
-    //     price: product.extracted_price
-    //       ? `$${product.extracted_price.toFixed(2)}`
-    //       : "Unknown",
-    //     customerReview: `${product.rating || "N/A"} stars`,
-    //     customerReviewCount: product.reviews || 0,
-    //     image: product.thumbnail,
-    //     boughtInfo: "N/A",
-    //     store: product.source || "Unknown",
-    //     rating: product.rating || 0,
-        }));
-
-      // Apply filters and sorting
+      
+        // Apply store filter or include all if no filter is enabled
+        return !storeFilterEnabled || 
+               (amazonFilter && isAmazon) || 
+               (walmartFilter && isWalmart);
+      });
+      
+  
+      // Apply price and rating filters
       products = products.filter((product: Product) => {
         const price = parseFloat(product.price.replace(/[^0-9.]/g, ""));
         const meetsMinPrice = minPrice === null || price >= minPrice;
         const meetsMaxPrice = maxPrice === null || price <= maxPrice;
-
+  
         const meetsMinRating = product.rating >= filters.minRating;
         const meetsMaxRating = product.rating <= filters.maxRating;
-
+  
         return (
           meetsMinPrice && meetsMaxPrice && meetsMinRating && meetsMaxRating
         );
       });
-
+  
+      // Apply sorting
       products = sortProducts(products);
-
+  
       if (products.length > 0) {
         setMatchedProducts(products);
         setSelectedProduct(products[0]);
@@ -148,19 +159,15 @@ const addItem = async () => {
         setMatchedProducts([]);
         setSelectedProduct(null);
       }
-    } else {
-      setErrorMessage(`No products found for "${newItem}"`);
+    } catch (error) {
+      setErrorMessage("Error fetching products. Please try again.");
       setMatchedProducts([]);
       setSelectedProduct(null);
+    } finally {
+      setLoading(false); // End loading spinner
     }
-  } catch (error) {
-    setErrorMessage("Error fetching products. Please try again.");
-    setMatchedProducts([]);
-    setSelectedProduct(null);
-  } finally {
-    setLoading(false); // Set loading to false once the fetch is complete
-  }
-};
+  };
+  
 
   const addItemToList = (product: Product) => {
     if (product) {
