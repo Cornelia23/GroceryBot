@@ -35,8 +35,6 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
-  
-
   const sortProducts = (products: Product[]) => {
     switch (filters.sortBy) {
       case "price":
@@ -70,8 +68,6 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
     }
   };
 
-  
-
   const updateQuantity = (id: string, newQuantity: number) => {
     setItems(
       items.map((item) =>
@@ -86,13 +82,13 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
       const response = await fetch(
         `http://localhost:3233/grocery?item=${encodeURIComponent(newItem)}`
       );
-  
+
       if (!response.ok) {
         throw new Error("Failed to fetch products");
       }
-  
+
       const data = await response.json();
-  
+
       // Flatten the data structure
       let products: Product[] = [];
       for (const [store, storeData] of Object.entries(data)) {
@@ -111,45 +107,36 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
           products = products.concat(storeProducts);
         }
       }
-  
+
       products = products.filter((product: Product) => {
         const isAmazon = product.store?.toLowerCase() === "amazon";
         const isWalmart = product.store?.toLowerCase() === "walmart";
-      
-        const amazonFilter = filters.amazon ?? false;
-        const walmartFilter = filters.walmart ?? false;
-      
-        // Check if store filtering is enabled
-        const storeFilterEnabled = amazonFilter || walmartFilter;
 
-        console.log("Product Store:", product.store);
-        console.log("Filters - Amazon:", filters.amazon, "Walmart:", filters.walmart);
+        // Check if the product's store is included in the filters.stores array
+        const storeIsAllowed = filters.stores.includes(
+          isAmazon ? "Amazon" : isWalmart ? "Walmart" : ""
+        );
 
-      
-        // Apply store filter or include all if no filter is enabled
-        return !storeFilterEnabled || 
-               (amazonFilter && isAmazon) || 
-               (walmartFilter && isWalmart);
+        return storeIsAllowed;
       });
-      
-  
+
       // Apply price and rating filters
       products = products.filter((product: Product) => {
         const price = parseFloat(product.price.replace(/[^0-9.]/g, ""));
         const meetsMinPrice = minPrice === null || price >= minPrice;
         const meetsMaxPrice = maxPrice === null || price <= maxPrice;
-  
+
         const meetsMinRating = product.rating >= filters.minRating;
         const meetsMaxRating = product.rating <= filters.maxRating;
-  
+
         return (
           meetsMinPrice && meetsMaxPrice && meetsMinRating && meetsMaxRating
         );
       });
-  
+
       // Apply sorting
       products = sortProducts(products);
-  
+
       if (products.length > 0) {
         setMatchedProducts(products);
         setSelectedProduct(products[0]);
@@ -167,7 +154,6 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
       setLoading(false); // End loading spinner
     }
   };
-  
 
   const addItemToList = (product: Product) => {
     if (product) {

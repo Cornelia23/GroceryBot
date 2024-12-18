@@ -21,9 +21,8 @@ public class RapidAPIService {
     // Query Walmart
     String walmartResponse = queryItem("walmart", itemName);
 
-    // Combine both results into a single string
-    return "{ \"amazon\": " + cleanResponse(amazonResponse) + ", \"walmart\": " + cleanResponse(walmartResponse) + " }";
-
+    // Return combined JSON without extra escaping
+    return "{ \"amazon\": " + amazonResponse + ", \"walmart\": " + walmartResponse + " }";
   }
 
   private String queryItem(String endpoint, String itemName) throws Exception {
@@ -49,10 +48,4 @@ public class RapidAPIService {
       return response.toString();
     }
   }
-  
-  private String cleanResponse(String response) {
-    // Escape quotes and control characters
-    return "\"" + response.replace("\"", "\\\"") + "\"";
-}
-
 }
