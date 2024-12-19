@@ -76,6 +76,19 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
     );
   };
 
+  enum Store {
+    Amazon = "Amazon",
+    Walmart = "Walmart",
+  }
+
+  function getStore(product: Product) {
+    if (product.amazonLink) {
+      console.log("\nAmazon product found\n");
+      return Store.Amazon;
+    } else if (product.link) {
+      return Store.Walmart;
+    }
+  }
   const addItem = async () => {
     setLoading(true); // Start loading spinner
     try {
@@ -101,24 +114,12 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
             customerReviewCount: product.customerReviewCount,
             image: product.image,
             boughtInfo: product.boughtInfo,
-            store, // Add the store (amazon, walmart, etc.)
+            store: getStore(product),
             rating: parseFloat(product.customerReview?.split(" ")[0]) || 0, // Parse rating
           }));
           products = products.concat(storeProducts);
         }
       }
-
-      products = products.filter((product: Product) => {
-        const isAmazon = product.store?.toLowerCase() === "amazon";
-        const isWalmart = product.store?.toLowerCase() === "walmart";
-
-        // Check if the product's store is included in the filters.stores array
-        const storeIsAllowed = filters.stores.includes(
-          isAmazon ? "Amazon" : isWalmart ? "Walmart" : ""
-        );
-
-        return storeIsAllowed;
-      });
 
       // Apply price and rating filters
       products = products.filter((product: Product) => {
@@ -129,8 +130,14 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
         const meetsMinRating = product.rating >= filters.minRating;
         const meetsMaxRating = product.rating <= filters.maxRating;
 
+        const rightStore = filters.stores.includes(product.store);
+
         return (
-          meetsMinPrice && meetsMaxPrice && meetsMinRating && meetsMaxRating
+          meetsMinPrice &&
+          meetsMaxPrice &&
+          meetsMinRating &&
+          meetsMaxRating &&
+          rightStore
         );
       });
 
