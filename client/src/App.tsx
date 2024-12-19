@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { GroceryList } from "./components/GroceryList";
 import { LocationInput } from "./components/LocationInput";
 import { StoreResults } from "./components/StoreResults";
-import { initializeApp } from "firebase/app";
 import ProductCard from "./components/ProductCard";
 import {
   SignedIn,
@@ -11,7 +10,6 @@ import {
   UserButton,
   SignIn,
 } from "@clerk/clerk-react";
-import { useUser } from "@clerk/clerk-react";
 import {
   Card,
   CardContent,
@@ -26,29 +24,7 @@ import { Search } from "lucide-react";
 import { Product } from "./components/Product";
 import { FilterSettings, defaultSettings } from "./types/FilterSettings";
 import { FilterSettingsPanel } from "./components/FilterSettings";
-
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-} from "firebase/firestore";
-
-
-// Firebase configuration (using environment variables)
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_API_KEY,
-  authDomain: import.meta.env.VITE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_APP_ID,
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
+import { Sign } from "crypto";
 
 export interface GroceryItem {
   id: string;
@@ -75,59 +51,23 @@ interface Coordinates {
   longitude: number;
 }
 
-const USER_CART_COLLECTION = "userCarts";
+const STORAGE_KEY = "grocerybot-items";
 
 function App() {
-  const [items, setItems] = useState<StoredGroceryItem[]>([]);
+  const [items, setItems] = useState<StoredGroceryItem[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items]);
+
   const [location, setLocation] = useState<string | Coordinates>("");
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<StoreResult[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterSettings>(defaultSettings);
-
-  const { user } = useUser();
-  const userId = user?.id;
-
-  // Fetch grocery items from Firestore on component mount
-  useEffect(() => {
-    const fetchCartItems = async () => {
-      if (!userId) {
-        console.warn("No user ID available");
-        return;
-      }
-
-      console.log("Attempting to fetch cart for user ID:", userId);
-
-      const cartRef = doc(db, USER_CART_COLLECTION, userId);
-      const cartDoc = await getDoc(cartRef);
-
-      if (cartDoc.exists()) {
-        setItems(cartDoc.data().items || []);
-      } else {
-        await setDoc(cartRef, { items: [] }); // Initialize an empty cart if none exists
-      }
-    };
-
-    fetchCartItems().catch((err) => {
-      console.error("Error fetching cart from Firestore:", err);
-    });
-  }, [userId]);
-
-    // Save items to Firestore whenever `items` changes
-    useEffect(() => {
-      const saveCartItems = async () => {
-        if (!userId) return;
-        const cartRef = doc(db, USER_CART_COLLECTION, userId);
-        try {
-          await setDoc(cartRef, { items }, { merge: true });
-        } catch (err) {
-          console.error("Error saving cart to Firestore:", err);
-        }
-      };
-  
-      saveCartItems();
-    }, [items, userId]);
-  
 
   const handleSubmit = async () => {
     console.log("handleSubmit called");
@@ -155,6 +95,9 @@ function App() {
       }
       const stores = await storeResponse.json();
       console.log("Received stores:", stores);
+      stores.forEach((store: any) => {
+        console.log("Store name:", store.name);
+      });
 
       if (!Array.isArray(stores) || stores.length === 0) {
         throw new Error("No stores found nearby");
@@ -316,4 +259,3 @@ function App() {
 }
 
 export default App;
-
