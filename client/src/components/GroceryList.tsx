@@ -101,12 +101,14 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
       }
 
       const data = await response.json();
+      console.log("data:");
+      console.log(data);
 
       // Flatten the data structure
       let products: Product[] = [];
       for (const [store, storeData] of Object.entries(data)) {
         if (storeData.products && Array.isArray(storeData.products)) {
-          // Add store name to each product
+          // amazon
           const storeProducts = storeData.products.map((product: any) => ({
             name: product.name,
             price: product.price,
@@ -114,8 +116,23 @@ export function GroceryList({ items, setItems, filters }: GroceryListProps) {
             customerReviewCount: product.customerReviewCount,
             image: product.image,
             boughtInfo: product.boughtInfo,
-            store: getStore(product),
-            rating: parseFloat(product.customerReview?.split(" ")[0]) || 0, // Parse rating
+            store: "Amazon",
+            rating: parseFloat(product.customerReview?.split(" ")[0]) || 0,
+          }));
+          products = products.concat(storeProducts);
+        } else {
+          // walmart
+          console.log("walmart cart:");
+          console.log(storeData);
+          const storeProducts = storeData.map((product: any) => ({
+            name: product.title,
+            price: product.price.currentPrice,
+            customerReview: product.ratings,
+            customerReviewCount: product.reviewsCount,
+            image: product.image,
+            boughtInfo: "no data",
+            store: "Walmart",
+            rating: parseFloat(product.ratings),
           }));
           products = products.concat(storeProducts);
         }
