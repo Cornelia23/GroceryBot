@@ -1,7 +1,7 @@
 # Grocery-Bot
 
 ## Project Details
-    -GroceryBot is a web application designed to streamline grocery shopping by allowing users to search for items and compare prices across major retailers, such as Amazon and Walmart. The application fetches real-time product data using RapidAPI and provides a consolidated list of options to help users find the best deals on their desired items. Users can search for specific products, view their details, and make informed shopping decisions.
+GroceryBot is a web application designed to streamline grocery shopping by allowing users to search for items and compare prices across major retailers, such as Amazon and Walmart. The application fetches real-time product data using RapidAPI and provides a consolidated list of options to help users find the best deals on their desired items. Users can search for specific products, view their details, and make informed shopping decisions.
 
 
 ## Design Choices
@@ -16,7 +16,7 @@
     -Scalability: Modular design allows for easy addition of more retailers or new features in the future.
 
 ## Errors/Bugs
-    -None
+    None
 
 ## Tests
     -Verified API responses to ensure data from Amazon and Walmart endpoints are fetched and combined correctly.
@@ -62,5 +62,5 @@
     -Enter a product name in the search bar and click the search button to view results from Amazon and Walmart. Easily add products to your cart and allow the website to access your location in order to view nearby stores.
 
 ## Collaboration
-    -OpenAI. (2023). ChatGPT (September 24 version) [Large language model]. https://chatgpt.com/
-    -Note on usage: We used the LLM to debug errors and refine logic for combining API responses
+    OpenAI. (2023). ChatGPT (September 24 version) [Large language model]. https://chatgpt.com/
+        -Note on usage: We used the LLM to debug errors and refine logic for combining API responses
