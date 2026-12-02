@@ -32,9 +32,7 @@ public class Server {
    */
   public Server() {
     // Initialize RapidAPI service
-    String rapidAPIKey = "0dfff6f405mshd642af18e768f92p1f325cjsnbbde3c0ea060";
     String rapidAPIHost = "grocery-api2.p.rapidapi.com";
-    String serpAPIKey = "d04a5d942d154b8d636fef62dfbb2af7b48aee4e6e445f864883ea203ade985d";
     this.rapidAPIService = new RapidAPIService(rapidAPIKey, rapidAPIHost);
     this.serpAPIService = new SerpAPIService(serpAPIKey);
 
